@@ -1,0 +1,14 @@
+# Node (Ignora lixo do React)
+node_modules/
+dist/
+.vite/
+
+# Java (Ignora lixo do Maven e IntelliJ)
+target/
+.idea/
+*.class
+*.jar
+.settings/
+.classpath
+.project
+.mvn/wrapper/maven-wrapper.jar

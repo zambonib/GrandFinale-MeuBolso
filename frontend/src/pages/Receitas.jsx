@@ -18,14 +18,46 @@ const Receitas = () => {
         localStorage.setItem('theme', newTheme);
     };
 
-    const handleCadastro = (e) => {
+    const handleCadastro = async (e) => {
         e.preventDefault();
-        console.log("Pronto para o Spring Boot - Receita:", { descricao, valor, data });
         
-        // Reseta os campos após o envio simulado
-        setDescricao('');
-        setValor('');
-        setData('');
+        // Formata o valor substituindo vírgula por ponto (caso você digite 100,50)
+        const valorFormatado = parseFloat(valor.replace(',', '.'));
+
+        // Monta o JSON (payload) exatamente como o Spring Boot espera
+        const novaReceita = {
+            descricao: descricao,
+            valor: valorFormatado,
+            data: data,
+            // ATENÇÃO: Enviando o Usuário de ID 1 para satisfazer a Chave Estrangeira (FK)
+            usuario: {
+                id: 1
+            }
+        };
+
+        try {
+            const response = await fetch('http://localhost:8080/api/receitas', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(novaReceita),
+            });
+
+            if (response.ok) {
+                alert("🎉 Sucesso! Receita salva direto no Oracle da FIAP!");
+                // Reseta os campos da tela
+                setDescricao('');
+                setValor('');
+                setData('');
+            } else {
+                alert("Erro ao salvar. Verifique o console do navegador.");
+                console.error("Erro do backend:", await response.text());
+            }
+        } catch (error) {
+            console.error("Erro de conexão:", error);
+            alert("Erro de rede. O Spring Boot está rodando?");
+        }
     };
 
     return (
